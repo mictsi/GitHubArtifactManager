@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="local-token" content="__LOCAL_TOKEN__">
+<meta name="default-org" content="__DEFAULT_ORG__">
+<title>GitHub Artifact Manager</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="brand"><div class="mark" aria-hidden="true">GA</div><div><h1>GitHub Artifact Manager</h1><p>Actions storage · Private repositories</p></div></div><div class="header-actions"><span id="account" class="account">Connecting…</span><button id="theme" aria-label="Toggle color theme">Theme</button><button id="logout" hidden>Disconnect</button></div></header>
+<main>
+<section id="connectPanel" class="panel connection" aria-labelledby="connectHeading" hidden>
+  <div><h2 id="connectHeading">Connect to GitHub</h2><p>Use a personal access token or your existing GitHub CLI login with access to your private repositories. For deletion, grant Actions read and write and Metadata read. The token stays in process memory until you disconnect or exit.</p><p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a fine-grained token</a> · <a href="https://github.com/settings/tokens" target="_blank" rel="noopener noreferrer">Classic tokens (repo scope)</a></p></div>
+  <div class="credential-controls"><div class="connect-fields"><label for="githubToken">GitHub access token<input type="password" id="githubToken" autocomplete="off" spellcheck="false" placeholder="Paste token" maxlength="4096"></label><button id="connect" class="primary">Connect</button></div><div class="actions"><button id="connectGH">Use GitHub CLI login</button><small>Optional: requires gh on PATH</small></div></div><div id="authError" class="notice warning auth-error" role="alert" hidden></div>
+</section>
+<section id="scopePanel" class="panel scope-panel" aria-labelledby="scopeHeading">
+<div><h2 id="scopeHeading">Scan scope</h2><p>Choose one organization. Only its accessible private repositories will be scanned. No scan starts automatically.</p><strong id="inventoryScope">Inventory: not scanned</strong></div>
+<div class="scope-fields"><label>Scope<select id="scopeKind"><option value="organization">Organization</option><option value="personal">My personal repositories</option></select></label><label id="orgLabel">Organization login<input id="org" type="text" placeholder="e.g. my-organization" maxlength="39" autocomplete="off" spellcheck="false"></label><button id="scan" class="primary" disabled>Scan repositories</button></div>
+</section>
+<section class="metrics" aria-label="Inventory overview">
+<div class="metric"><span>Private repositories</span><strong id="repoCount">—</strong><small id="repoHint">Not scanned</small></div>
+<div class="metric"><span>Artifacts</span><strong id="artifactCount">—</strong><small id="expiredCount">Reported by GitHub</small></div>
+<div class="metric"><span>Artifact size</span><strong id="totalSize">—</strong><small>Inventory, not billing usage</small></div>
+<div class="metric"><span>Selected size</span><strong id="selectedSize">0 B</strong><small id="selectedCount">0 selected</small></div>
+</section>
+<section id="statusPanel" class="status-panel" aria-live="polite"><div><strong id="jobStatus">Ready to scan</strong><small id="scanTime"></small></div><progress id="progress" hidden></progress><span id="progressText"></span></section>
+<section id="errorPanel" class="notice warning" hidden><details><summary id="errorSummary"></summary><ul id="errorList"></ul></details></section>
+<section id="resultPanel" class="notice" hidden><details open><summary id="resultSummary"></summary><div id="resultDetails" class="results"></div></details></section>
+<section class="panel" aria-labelledby="inventoryHeading">
+<div class="panel-heading"><div><h2 id="inventoryHeading">Artifacts</h2><p>Filter, inspect and select individual artifacts to remove.</p></div><div class="actions"><button id="export" disabled>Export filtered CSV</button><button id="delete" class="danger" disabled>Delete selected</button></div></div>
+<div class="filters"><label class="search">Search<input id="search" type="search" placeholder="Name, repository, branch, ID…"></label><label>Repository<select id="repo"><option value="">All repositories</option></select></label><label>Status<select id="state"><option value="">All statuses</option><option value="active">Active</option><option value="expired">Expired</option></select></label><label>Age<select id="age"><option value="0">Any age</option><option value="7">Older than 7 days</option><option value="14">Older than 14 days</option><option value="30">Older than 30 days</option><option value="90">Older than 90 days</option></select></label><label>Minimum size<select id="size"><option value="0">Any size</option><option value="10">10 MiB</option><option value="100">100 MiB</option><option value="500">500 MiB</option><option value="1024">1 GiB</option></select></label></div>
+<div class="selection-bar"><span id="filteredInfo">Scan repositories to begin.</span><div class="actions"><button id="selectFiltered" class="link" disabled>Select all filtered</button><button id="clear" class="link" disabled>Clear selection</button></div></div>
+<div class="table-wrap"><table id="artifactTable"><thead><tr><th class="check"><input type="checkbox" id="pageCheck" aria-label="Select all artifacts on this page" disabled></th><th><button data-sort="name">Artifact</button></th><th><button data-sort="repo">Repository</button></th><th class="numeric"><button data-sort="size">Size</button></th><th><button data-sort="created">Created</button></th><th><button data-sort="expires">Expires</button></th><th><button data-sort="branch">Branch / run</button></th><th><button data-sort="expired">Status</button></th><th>Details</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty">No inventory yet. Select <strong>Scan repositories</strong>.</div></div>
+<div class="pager"><label>Rows per page <select id="pageSize"><option>25</option><option selected>50</option><option>100</option><option>250</option></select></label><span id="pageInfo">0 results</span><div class="actions"><button id="prev" disabled>Previous</button><button id="next" disabled>Next</button></div></div>
+</section>
+<section class="panel" aria-labelledby="repoHeading"><details id="repoDetails"><summary id="repoHeading">Storage by repository <span id="repoSummary" class="muted"></span></summary><div class="table-wrap repo-wrap"><table><thead><tr><th>Repository</th><th class="numeric">Artifacts</th><th class="numeric">Size</th><th>Scan status</th><th>Repository access</th></tr></thead><tbody id="repoRows"></tbody></table></div></details></section>
+<footer>v2.1.1 · Single Go executable · Local session · No persisted GitHub token · Releases, caches, packages and workflow logs are not modified.</footer>
+</main>
+<dialog id="detailDialog" aria-labelledby="detailTitle"><div class="dialog-header"><div><h2 id="detailTitle">Artifact details</h2><p id="detailSubtitle"></p></div><button id="closeDetails" aria-label="Close details">Close</button></div><dl id="detailFields"></dl><div class="actions"><a id="openRun" target="_blank" rel="noopener noreferrer" hidden>Open workflow run on GitHub</a><button id="loadRun" hidden>Load workflow metadata</button></div><details><summary>Raw artifact metadata (JSON)</summary><pre id="rawArtifact"></pre></details><div id="runPanel" hidden><h3>Workflow run metadata</h3><pre id="rawRun"></pre></div></dialog>
+<dialog id="deleteDialog" aria-labelledby="deleteTitle"><div class="dialog-header"><div><h2 id="deleteTitle">Confirm permanent deletion</h2><p id="deleteSummary"></p></div></div><div class="notice warning">This operation cannot be undone. Only the artifacts listed below will be deleted. GitHub Releases and source code remain unchanged. Deleting artifacts from an active workflow may disrupt its jobs.</div><div id="deletePreview" class="preview"></div><label>Type DELETE to confirm<input id="confirmation" autocomplete="off" spellcheck="false" placeholder="DELETE"></label><div class="dialog-footer"><button id="cancelDelete">Cancel</button><button id="confirmDelete" class="danger" disabled>Delete artifacts</button></div></dialog>
+<div id="toast" class="toast" role="alert" hidden></div>
+</body></html>
