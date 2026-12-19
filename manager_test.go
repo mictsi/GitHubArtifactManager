@@ -250,6 +250,9 @@ func TestLocalRequestProtection(t *testing.T) {
 			if c.name == "embedded index" && (!strings.Contains(w.Body.String(), "local-secret") || strings.Contains(w.Body.String(), "__LOCAL_TOKEN__") || !strings.Contains(w.Body.String(), `content="example-org"`) || strings.Contains(w.Body.String(), "__DEFAULT_ORG__")) {
 				t.Fatal("session token not inserted")
 			}
+			if c.name == "embedded index" && !strings.Contains(w.Body.String(), "v"+version) {
+				t.Fatal("missing application version")
+			}
 		})
 	}
 }

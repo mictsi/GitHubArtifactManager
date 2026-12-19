@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const version = "2.1.1"
+var version = "2.1.1"
 
 //go:embed static/*
 var assets embed.FS
@@ -185,7 +185,7 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if file == "index.html" {
-		b = []byte(strings.NewReplacer("__LOCAL_TOKEN__", s.localToken, "__DEFAULT_ORG__", s.defaultOrg).Replace(string(b)))
+		b = []byte(strings.NewReplacer("__LOCAL_TOKEN__", s.localToken, "__DEFAULT_ORG__", s.defaultOrg, "__VERSION__", version).Replace(string(b)))
 	}
 	h.Set("Content-Type", ct)
 	_, _ = w.Write(b)

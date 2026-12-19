@@ -1,4 +1,4 @@
-# GitHub Artifact Manager v2.1.1
+# GitHub Artifact Manager
 
 Single-binary Go application for inspecting and selectively deleting GitHub Actions artifacts in private repositories. The HTML, CSS and JavaScript are embedded using `go:embed`. No runtime Python, Node.js, GitHub CLI, database or extra assets are required. A browser and internet access to GitHub are required.
 
@@ -53,9 +53,13 @@ Launch from the same PowerShell session to inherit its environment. Do not put c
 
 The app scans only accessible **private** repositories, excluding public and internal repositories. It queries `/orgs/{org}/repos?type=private` (organization mode) or `/user/repos?visibility=private&affiliation=owner` (personal mode). It checks owner names again on the server and rejects a private repository from a different owner. Pagination is supported. If an API call fails, the inventory is labeled incomplete. A token may not have visibility into every repository, so a successful scan does not prove complete coverage of the organization. Reported artifact bytes are not billing usage. Deleting artifacts does not remove prior accrued storage charges. It may affect workflow jobs still using them. GitHub Releases, release assets, caches, packages, repository files, workflow runs and logs are not deleted.
 
+## Releases
+
+Pushing a new tag such as `v2.1.2` runs the Go tests and `go vet`, then publishes a GitHub Release with Linux, macOS (`darwin`) and Windows binaries for AMD64 and ARM64, plus `SHA256SUMS`. The workflow uses the tag for the version in filenames, `--version` and the web UI. It drops a leading `v` before a digit and replaces characters outside `A-Z a-z 0-9 . _ + -` with hyphens.
+
 ## Build and tests
 
-No third-party Go modules. Source is compatible with Go 1.23+; use a currently supported patched Go toolchain for rebuilds. The supplied binaries were built using the environment's Go 1.23.2 compiler, which is old and not appropriate for long-term production use without rebuilding.
+No third-party Go modules. Source is compatible with Go 1.23+. Release builds use the latest stable Go toolchain.
 
 ```sh
 go test ./...
